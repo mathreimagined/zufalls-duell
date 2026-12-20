@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Room Zufallslabor</title>
+<meta name="claude:search" content="Ein Escape-Duell für Klasse 7 zum Thema Zufall und Wahrscheinlichkeit, das die Lehrkraft am Beamer moderiert. Zwei Teams spielen zehn Runden, abwechselnd als Einzelkampf mit je einer Person vorn oder als Gruppenkampf, bei dem alle per QR-Code eine Handyseite öffnen, ihr Team wählen und die Antwort hochhalten, dazu Knobel- und Schätzfragen. Jede gewonnene Runde gibt einen Buchstaben für den Tresor-Code des Teams, im Finale knacken die Teams ihren Tresor. Quiz-Show-Bühne in Petrol mit Anzeigetafel, Countdown, Glücksrad, Würfel und Strichliste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c2e36;--bg2:#12414c;--card:#f7f2e8;--ink:#14262b;--mute:#5a6b6f;--lt:#eef3f1;--lm:#a9c4c2;--line:#2b6472;
+--A:#ff6b4a;--B:#f4c235;--ok:#4fd49a;--r:#e8483a;--b:#2f7fd8;--y:#f4c235;--g:#3aa86b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--lt);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(3vw,16px)}
+button{font:800 16px Nunito,sans-serif;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* Anzeigetafel */
+.board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch;padding-block:18px}
+.team{border-radius:20px;padding:14px 16px;background:var(--bg2);border:3px solid var(--c)}
+.team.B{text-align:right}
+.team input{width:100%;background:transparent;border:0;border-bottom:2px dashed transparent;color:var(--c);font:600 clamp(24px,3vw,36px)/1.1 Fredoka,sans-serif;padding:0;min-height:44px}
+.team.B input{text-align:right}
+.team input:hover{border-bottom-color:var(--line)}
+.keys{color:var(--lm);font-size:15px;margin:2px 0 10px}
+.keys b{color:#fff;font:600 22px Fredoka,sans-serif}
+.slots{display:flex;flex-wrap:wrap;gap:5px}
+.team.B .slots{justify-content:flex-end}
+.slots span{width:clamp(24px,2.6vw,34px);height:clamp(32px,3.4vw,44px);border-radius:7px;background:#0a252c;border:2px solid var(--line);font:600 clamp(18px,2vw,26px)/1 Fredoka,sans-serif;display:grid;place-items:center;color:var(--c)}
+.slots span.f{background:var(--c);color:#1a0f08;border-color:var(--c)}
+.mid{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px}
+.mid svg{width:clamp(70px,9vw,110px);height:auto}
+.mid small{color:var(--lm);font-size:14px}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mid{display:none}}
+/* Runden */
+nav{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:16px}
+nav button{min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:transparent;color:var(--lm);display:flex;gap:6px;align-items:center}
+nav button.on{background:#fff;color:var(--ink);border-color:#fff}
+nav i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;padding-bottom:28px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.q{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(18px,2.6vw,32px)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.badges span{padding:4px 12px;border-radius:14px;font-weight:800;font-size:14px;background:#e6dfd0}
+.badges .E{background:var(--A);color:#2a0d05}.badges .G{background:var(--bg2);color:#fff}
+.q h2{font-size:clamp(30px,3.6vw,46px);margin-bottom:10px}
+.rule{color:var(--mute);margin:0 0 16px;max-width:65ch}
+.ask{font-size:clamp(19px,1.9vw,24px);font-weight:700;margin:0 0 16px;max-width:60ch}
+.ask ol,.ask ul{margin:8px 0 0;padding-left:1.4em}
+.hide{border:3px dashed #d3c9b5;border-radius:16px;padding:18px;text-align:center;color:var(--mute);margin-bottom:16px}
+.mat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end}
+.mat>div{text-align:center;font-weight:700}
+.mat svg{width:100%;max-width:150px;height:auto;display:block;margin:0 auto 4px}
+.mat small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.mat .wide{grid-column:1/-1}.mat .wide svg{max-width:none}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 10px;border-bottom:1px solid #e0d8c8;text-align:left}
+th{font-size:14px;color:var(--mute)}
+td svg{display:block;height:26px;width:auto;margin:0}
+.sol{margin-top:18px;border-radius:16px;background:#0c2e36;color:var(--lt);padding:16px 18px}
+.sol b{font:600 clamp(24px,2.6vw,32px)/1.1 Fredoka,sans-serif;color:var(--ok);display:block;margin-bottom:6px}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--bg2);border-radius:20px;padding:16px}
+.box h3{font-size:20px;margin-bottom:10px}
+.qr{background:#fff;border-radius:14px;padding:12px;display:grid;place-items:center}
+.qr img{width:100%;max-width:280px;height:auto;image-rendering:pixelated}
+.qr p{color:var(--ink);margin:0;font-size:15px;text-align:center}
+.time{font:600 clamp(48px,6vw,72px)/1 Fredoka,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.time.out{color:var(--A)}
+.tbar{height:10px;border-radius:5px;background:#0a252c;overflow:hidden;margin:10px 0 12px}
+.tbar div{height:100%;background:var(--ok);width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{flex:1 1 110px;min-height:48px;border-radius:24px;border:2px solid var(--lm);background:transparent;color:#fff;padding:0 12px}
+.row button.pri{background:#fff;color:var(--ink);border-color:#fff}
+.aw button{border-color:var(--c,#a9c4c2);color:var(--c,#fff)}
+.aw button.on{background:var(--c,#a9c4c2);color:#1a0f08}
+.note{color:var(--lm);font-size:14px;margin:10px 0 0}
+/* Finale */
+.fin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-bottom:28px}
+@media(max-width:760px){.fin{grid-template-columns:minmax(0,1fr)}}
+.vault{background:var(--bg2);border:3px solid var(--c);border-radius:22px;padding:20px;text-align:center}
+.vault h2{color:var(--c);font-size:clamp(28px,3.4vw,42px);margin-bottom:12px}
+.vault svg{width:min(220px,70%);height:auto;margin:6px auto 12px;display:block}
+.vault .slots{justify-content:center;margin-bottom:14px}
+.vault form{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.vault input{font:700 20px Nunito,sans-serif;min-height:48px;border-radius:12px;border:2px solid var(--line);background:#0a252c;color:#fff;padding:6px 12px;text-transform:uppercase;letter-spacing:.12em;width:min(260px,100%)}
+.vault form button{min-height:48px;border-radius:24px;border:0;background:var(--c);color:#1a0f08;padding:0 20px}
+.msg{min-height:1.6em;margin-top:10px;font-weight:800}
+.esc{font:600 30px Fredoka,sans-serif;color:var(--ok)}
+.intro{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(18px,2.6vw,32px);margin-bottom:18px}
+.intro h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
+.intro ul{margin:8px 0 0;padding-left:1.2em;max-width:80ch}
+.reveal{border-radius:22px;text-align:center;padding:clamp(40px,8vw,96px) 20px;margin-bottom:28px;background:var(--A);color:#1a0f08}
+.reveal.G{background:var(--ok)}
+.reveal h2{font-size:clamp(56px,10vw,120px);margin:10px 0 14px}
+.reveal p{font-weight:800;margin:0 auto;max-width:50ch}
+.reveal button{margin-top:26px;min-height:56px;padding:0 30px;border-radius:28px;border:0;background:#14262b;color:#fff;font-size:18px}
+#phone{display:none}
+.phone header,.phone main,.phone footer{display:none}
+.phone #phone{display:block;padding:16px;max-width:640px;margin:0 auto}
+.pc{background:var(--card);color:var(--ink);border-radius:20px;padding:18px}
+.pc h2{font-size:32px;margin-bottom:10px}
+.pc .ask{font-size:18px}
+.pick{display:grid;gap:12px;margin-top:12px}
+.pick button{min-height:88px;border-radius:18px;border:0;background:var(--c);color:#1a0f08;font:600 28px Fredoka,sans-serif}
+.pq{display:flex;flex-direction:column;gap:6px;margin:14px 0;font-weight:800}
+.pq input{font:700 20px Nunito,sans-serif;min-height:52px;border-radius:12px;border:2px solid #d3c9b5;padding:6px 12px;background:#fff;color:var(--ink)}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{min-width:56px;min-height:52px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:20px}
+.opts button.on{background:var(--ink);color:#fff}
+.go{width:100%;min-height:56px;border-radius:28px;border:0;background:var(--bg);color:#fff;font-size:18px;margin-top:8px}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;margin-top:6px}
+.up{position:fixed;inset:0;background:var(--c);color:#1a0f08;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;text-align:center;overflow:auto}
+.up b{display:block;font:600 clamp(40px,13vw,96px)/1.05 Fredoka,sans-serif;overflow-wrap:anywhere}
+.up small,.up p{font-weight:800;font-size:16px;margin:0}
+.up button{min-height:48px;border-radius:24px;border:2px solid #1a0f08;background:transparent;color:#1a0f08;padding:0 20px;margin-top:12px}
+footer{padding-block:18px 28px;color:var(--lm);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+footer button{min-height:44px;border-radius:22px;border:2px solid var(--lm);background:transparent;color:var(--lm);padding:0 18px}
+@media(prefers-reduced-motion:no-preference){.q,.vault{animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<div class="board" id="board"></div>
+<nav id="nav" aria-label="Runden"></nav>
+</header>
+<div id="phone" aria-live="polite"></div>
+<main class="wrap" id="main"><p>Das Duell wird geladen …</p></main>
+<footer><div class="wrap"><span>Zufalls-Duell · 10 Runden + Tresor-Finale · Teamnamen lassen sich oben anklicken und ändern.</span><button type="button" id="reset">Neues Spiel</button></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const C={r:'var(--r)',b:'var(--b)',y:'var(--y)',g:'var(--g)'};
+const WORD={A:'LOTTOKUGEL',B:'GLÜCKSPILZ'};
+const POS=[3,7,0,5,9,1,6,2,8,4]; // Runde i deckt Buchstabe POS[i] auf
+const S0=()=>({names:{A:'Mädchen',B:'Jungs'},i:-1,res:Array(10).fill(null),sol:[],showQ:[],rev:[],fin:{A:0,B:0},wrong:{A:0,B:0},g:{A:'',B:''}});
+let st;
+
+// ---------- Zeichnungen ----------
+function wheel(parts,size=120,label=false){
+  const tot=parts.reduce((s,p)=>s+p[1],0);let a=-Math.PI/2,out='';const c=size/2,r=size/2-6;
+  for(const [col,v,txt] of parts){
+    const b=a+v/tot*2*Math.PI;
+    out+=`<path d="M${c},${c}L${c+r*Math.cos(a)},${c+r*Math.sin(a)}A${r},${r} 0 ${b-a>Math.PI?1:0} 1 ${c+r*Math.cos(b)},${c+r*Math.sin(b)}Z" fill="${C[col]}" stroke="#fff" stroke-width="2"/>`;
+    if(label){const m=(a+b)/2;out+=`<text x="${c+r*.68*Math.cos(m)}" y="${c+r*.68*Math.sin(m)+5}" text-anchor="middle" font-size="${size/11}" font-weight="800" fill="#fff">${txt}</text>`}
+    a=b}
+  return `<svg viewBox="0 0 ${size} ${size+14}" aria-hidden="true"><ellipse cx="${c}" cy="${size+4}" rx="${r*.7}" ry="6" fill="#000" opacity=".12"/>${out}<circle cx="${c}" cy="${c}" r="${size/14}" fill="#14262b"/><path d="M${c-7},4 L${c+7},4 L${c},20Z" fill="#14262b"/></svg>`;
+}
+const coin=`<svg viewBox="0 0 120 134" aria-hidden="true"><ellipse cx="60" cy="124" rx="40" ry="6" fill="#000" opacity=".12"/><circle cx="60" cy="60" r="52" fill="#c9962e"/><circle cx="58" cy="57" r="50" fill="#f2c650"/><circle cx="58" cy="57" r="40" fill="none" stroke="#c9962e" stroke-width="3"/><text x="58" y="72" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="40" font-weight="600" fill="#9a6d14">1€</text></svg>`;
+const PIPS={1:[[50,50]],2:[[30,30],[70,70]],3:[[28,28],[50,50],[72,72]],4:[[30,30],[70,30],[30,70],[70,70]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[30,26],[70,26],[30,50],[70,50],[30,74],[70,74]]};
+const die=(n=5)=>`<svg viewBox="0 0 120 134" aria-hidden="true"><ellipse cx="62" cy="124" rx="42" ry="6" fill="#000" opacity=".12"/><g transform="translate(10,8)"><rect x="4" y="6" width="96" height="96" rx="18" fill="#d9d2c3"/><rect width="96" height="96" rx="18" fill="#fff" stroke="#14262b" stroke-width="3"/>${PIPS[n].map(([x,y])=>`<circle cx="${x*.96}" cy="${y*.96}" r="8" fill="#14262b"/>`).join('')}</g></svg>`;
+const bag=(balls,w=140)=>{const pos=[[40,62],[66,58],[92,62],[34,86],[60,84],[86,86],[108,84],[46,108],[72,108],[98,108],[56,124],[84,124]];
+  return `<svg viewBox="0 0 140 160" aria-hidden="true"><ellipse cx="70" cy="150" rx="54" ry="7" fill="#000" opacity=".12"/><path d="M26,38 Q4,130 28,144 L112,144 Q136,130 114,38Z" fill="#a8743f"/><path d="M26,38 Q10,120 32,138 L56,138 Q36,104 48,38Z" fill="#8a5a2c"/><path d="M22,38 Q70,22 118,38 L114,47 Q70,33 26,47Z" fill="#6e4520"/>${balls.map((c,i)=>`<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="11" fill="${C[c]}" stroke="#fff" stroke-width="2"/>`).join('')}</svg>`};
+const tack=`<svg viewBox="0 0 120 134" aria-hidden="true"><ellipse cx="60" cy="124" rx="38" ry="6" fill="#000" opacity=".12"/><ellipse cx="60" cy="96" rx="40" ry="14" fill="#b8bec4"/><ellipse cx="60" cy="92" rx="40" ry="14" fill="#e3e7ea"/><path d="M57,90 L60,14 L63,90Z" fill="#7d868d"/></svg>`;
+const sheep=`<svg viewBox="0 0 140 110" aria-hidden="true"><ellipse cx="70" cy="102" rx="50" ry="6" fill="#000" opacity=".12"/>${[[34,94],[56,96],[84,96],[106,94]].map(([x,y])=>`<rect x="${x}" y="${y-26}" width="8" height="28" rx="3" fill="#3b3b3b"/>`).join('')}<ellipse cx="70" cy="58" rx="48" ry="30" fill="#ece6da"/>${[[34,46],[52,36],[74,32],[96,38],[108,56],[90,76],[64,80],[40,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="15" fill="#fbf8f1"/>`).join('')}<ellipse cx="22" cy="56" rx="15" ry="18" fill="#3b3b3b"/><circle cx="17" cy="52" r="3" fill="#fff"/></svg>`;
+const cal=`<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="10" y="16" width="100" height="96" rx="12" fill="#fff" stroke="#14262b" stroke-width="3"/><path d="M10,28 Q10,16 22,16 L98,16 Q110,16 110,28 L110,42 L10,42Z" fill="var(--A)"/><rect x="30" y="6" width="8" height="20" rx="4" fill="#14262b"/><rect x="82" y="6" width="8" height="20" rx="4" fill="#14262b"/><text x="60" y="92" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="44" font-weight="600" fill="#14262b">28</text></svg>`;
+const cake=`<svg viewBox="0 0 140 120" aria-hidden="true"><ellipse cx="70" cy="110" rx="56" ry="7" fill="#000" opacity=".12"/><rect x="22" y="56" width="96" height="48" rx="10" fill="#f39ab4"/><rect x="22" y="56" width="96" height="16" rx="8" fill="#fff"/><path d="M22,68 q12,14 24,0 q12,14 24,0 q12,14 24,0 q12,14 24,0" fill="#fff"/>${[44,70,96].map(x=>`<rect x="${x-3}" y="28" width="6" height="28" rx="2" fill="${C.b}"/><path d="M${x},14 q7,8 0,14 q-7,-6 0,-14Z" fill="var(--y)"/>`).join('')}</svg>`;
+function tally(n){let s='',x=2;for(let i=0;i<n;i++){if(i%5<4){s+=`<line x1="${x}" y1="3" x2="${x}" y2="23" stroke="#14262b" stroke-width="2.5" stroke-linecap="round"/>`;x+=7}else{s+=`<line x1="${x-30}" y1="20" x2="${x-2}" y2="6" stroke="#d9452a" stroke-width="2.5" stroke-linecap="round"/>`;x+=10}}return `<svg viewBox="0 0 ${x+4} 26" style="width:${x+4}px" role="img" aria-label="${n} Striche">${s}</svg>`}
+function chart(){
+  const d=[[10,.8],[20,.45],[50,.68],[100,.55],[200,.62],[300,.59],[400,.61],[500,.6],[600,.6]];
+  const W=640,H=280,L=48,B=44,T=16,Rr=16,X=v=>L+v/600*(W-L-Rr),Y=v=>T+(1-v)*(H-T-B);
+  let g='';for(const v of [0,.2,.4,.6,.8,1])g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e0d8c8"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end" font-size="15" fill="#5a6b6f">${String(v).replace('.',',')}</text>`;
+  for(const v of [0,100,200,300,400,500,600])g+=`<text x="${X(v)}" y="${H-B+22}" text-anchor="middle" font-size="15" fill="#5a6b6f">${v}</text>`;
+  g+=`<text x="${(W+L)/2}" y="${H-4}" text-anchor="middle" font-size="15" fill="#5a6b6f">Anzahl der Würfe</text>`;
+  g+=`<polyline points="${d.map(([a,b])=>X(a)+','+Y(b)).join(' ')}" fill="none" stroke="#d9452a" stroke-width="3.5" stroke-linejoin="round"/>`+d.map(([a,b])=>`<circle cx="${X(a)}" cy="${Y(b)}" r="5" fill="#d9452a" stroke="#fff" stroke-width="2"/>`).join('');
+  g+=`<text x="${X(600)-6}" y="${Y(.6)-14}" text-anchor="end" font-size="16" font-weight="800" fill="#14262b">relative Häufigkeit „Seite“</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Liniendiagramm: relative Häufigkeit Seite springt anfangs zwischen 0,45 und 0,8 und pendelt sich ab 200 Würfen bei etwa 0,6 ein">${g}</svg>`;
+}
+const runs=[[4,6],[3,7],[5,5],[4,6],[4,6]];
+const wheel8=[['r',1,'R'],['b',1,'B'],['y',1,'G'],['r',1,'R'],['g',1,'Gr'],['b',1,'B'],['r',1,'R'],['y',1,'G']];
+
+// ---------- Runden ----------
+// t: E = Einzelkampf, G = Gruppenkampf. q: Frage (HTML fürs Board), qr: Text im QR-Code
+const RULE={
+ E:'Jedes Team schickt eine Person nach vorn. Wer zuerst die richtige Antwort sagt, holt den Schlüssel. Falsche Antwort: Das andere Team darf in Ruhe antworten.',
+ G:'Alle scannen den QR-Code, wählen ihr Team und tippen ihre Antwort ein. Wenn die Zeit um ist, halten alle ihr Handy hoch. Jedes Team, dessen Mehrheit richtig liegt, bekommt den Schlüssel.'};
+const LINK=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/FHrhtDjXmp6fzty86Xuu4n';
+const DEF={A:'Mädchen',B:'Jungs'};
+// Antwortfelder der Gruppenrunden auf dem Handy: [Beschriftung, Auswahlknöpfe]
+const PARTS={
+ 1:[['Wie oft kam Kopf?'],['Relative Häufigkeit von Seite in %']],
+ 3:[['Relative Häufigkeit von Rot in %'],['Welches Rad?',['A','B','C']]],
+ 5:[1,2,3,4,5].map(n=>['Aussage '+n,['W','F']]),
+ 7:[['Relative Häufigkeit der 5 in %'],['Gezinkt? Welche Zahl kommt zu selten?']],
+ 9:[['Eure Antwort',['A','B','C','D']]]};
+const R=[
+{t:'E',cat:'Zufall',sec:45,title:'Ergebnis-Blitz',
+ q:'Wie viele verschiedene Ergebnisse hat jedes Gerät? Nennt die vier Zahlen in der Reihenfolge Münze, Würfel, Glücksrad, Beutel.',
+ mat:()=>`<div>${coin}Münze</div><div>${die(5)}Würfel</div><div>${wheel([['r',40],['b',25],['y',20],['g',15]])}Glücksrad<small>verschieden große Felder</small></div><div>${bag(['r','b','r','g','b'])}Beutel<small>5 Kugeln</small></div>`,
+ a:'2 – 6 – 4 – 3',ex:'Beim Beutel zählt die Farbe als Ergebnis: Rot, Blau, Grün. Fünf Kugeln, aber nur drei Ergebnisse. Die Größe der Felder ändert nichts an der Anzahl der Ergebnisse.'},
+{t:'G',cat:'Zufall',sec:120,title:'Die Strichliste',
+ q:'Ein Team hat 5 Durchgänge mit je 10 Reißzwecken gemacht. <ol><li>Wie oft kam „Kopf“ (absolute Häufigkeit)?</li><li>Wie groß ist die relative Häufigkeit von „Seite“ in Prozent?</li></ol>',
+ mat:()=>`<div class="wide" style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;text-align:left"><div style="text-align:center">${tack}<small>Kopf: Spitze oben<br>Seite: liegt schräg</small></div><div style="overflow-x:auto"><table><thead><tr><th>Durchgang</th><th>Kopf</th><th>Seite</th></tr></thead><tbody>${runs.map((r,i)=>`<tr><td>${i+1}</td><td>${tally(r[0])}</td><td>${tally(r[1])}</td></tr>`).join('')}</tbody></table></div></div>`,
+ a:'Kopf: 20-mal · Seite: 60 %',ex:'Insgesamt 50 Würfe. Seite: 6 + 7 + 5 + 6 + 6 = 30. Relative Häufigkeit: 30 : 50 = 0,6 = 60 %.'},
+{t:'E',cat:'Knobelei',sec:30,title:'Die Schafe',
+ q:'Ein Bauer hat 17 Schafe. Alle bis auf 9 laufen weg. Wie viele Schafe hat der Bauer noch?',
+ mat:()=>`<div>${sheep}</div>`,
+ a:'9 Schafe',ex:'„Alle bis auf 9“ heißt: 9 bleiben da. Wer 17 − 9 = 8 rechnet, ist in die Falle getappt.'},
+{t:'G',cat:'Zufall',sec:150,title:'Das geheime Glücksrad',
+ q:'Professorin Fortuna hat eines der drei Glücksräder 200-mal gedreht: <b>Rot 98-mal, Blau 52-mal, Gelb 50-mal.</b> <ol><li>Wie groß ist die relative Häufigkeit von Rot (in Prozent)?</li><li>Welches Glücksrad hat sie gedreht: A, B oder C? Begründet!</li></ol>',
+ mat:()=>`<div>${wheel([['r',2],['b',1],['y',1]])}Rad A</div><div>${wheel([['r',1],['b',1],['y',1]])}Rad B</div><div>${wheel([['r',1],['b',2],['y',1]])}Rad C</div>`,
+ a:'49 % · Rad A',ex:'98 : 200 = 0,49 = 49 %. Rot kam fast in der Hälfte der Fälle, Blau und Gelb je etwa in einem Viertel. Das passt zu Rad A, bei dem Rot die halbe Fläche hat. Bei 200 Drehungen ist die relative Häufigkeit schon ein guter Schätzwert.'},
+{t:'E',cat:'Schätzfrage',sec:30,title:'Alle Augen zählen',
+ q:'Wie viele Augen hat ein normaler Spielwürfel insgesamt, wenn man alle sechs Seiten zusammenzählt? Rechnen ohne Stift! Wer am nächsten dran ist, gewinnt.',
+ mat:()=>`<div>${die(1)}</div><div>${die(3)}</div><div>${die(6)}</div>`,
+ a:'21 Augen',ex:'1 + 2 + 3 + 4 + 5 + 6 = 21. Trick: Gegenüberliegende Seiten ergeben immer 7, und es gibt 3 solche Paare: 3 · 7 = 21.'},
+{t:'G',cat:'Zufall',sec:150,title:'Die Klassenkurve',
+ q:'Eine Klasse hat sehr oft Reißzwecken geworfen. Wahr oder falsch? <ol><li>Nach 10 Würfen kennt man die Wahrscheinlichkeit schon genau.</li><li>Je mehr Würfe, desto weniger schwankt die relative Häufigkeit.</li><li>Eine Reißzwecke landet etwa in 6 von 10 Fällen auf der Seite.</li><li>Nach 1000 Würfen ist die relative Häufigkeit genau 0,6.</li><li>Ein Team mit nur 20 Würfen kann ein ganz anderes Ergebnis haben als die Klasse.</li></ol>',
+ mat:()=>`<div class="wide">${chart()}</div>`,
+ a:'F – W – W – F – W',ex:'Das Gesetz der großen Zahlen: Mit vielen Würfen pendelt sich die relative Häufigkeit ein (hier bei etwa 0,6). Sie wird aber nie sicher „genau“ ein Wert. Wenige Würfe schwanken stark.'},
+{t:'E',cat:'Knobelei',sec:30,title:'Der Kalender',
+ q:'Wie viele Monate im Jahr haben 28 Tage?',
+ mat:()=>`<div>${cal}</div>`,
+ a:'Alle 12',ex:'Jeder Monat hat mindestens 28 Tage. Der Februar hat nur 28 (oder 29), die anderen haben mehr.'},
+{t:'G',cat:'Zufall',sec:180,title:'Der verdächtige Würfel',
+ q:'Ein Würfel wurde 600-mal geworfen. <ol><li>Wie groß ist die relative Häufigkeit der Augenzahl 5 (in Prozent)?</li><li>Ist der Würfel gezinkt? Welche Augenzahl kommt zu selten?</li></ol>',
+ mat:()=>`<div class="wide" style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;text-align:left"><div>${die(5)}</div><div style="overflow-x:auto"><table><thead><tr><th>Augenzahl</th>${[1,2,3,4,5,6].map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody><tr><td>Anzahl</td>${[98,104,95,101,150,52].map(n=>`<td>${n}</td>`).join('')}</tr></tbody></table></div></div>`,
+ a:'25 % · ja, die 6 kommt zu selten',ex:'150 : 600 = 0,25 = 25 %. Bei einem fairen Würfel kommen nach vielen Würfen alle Augenzahlen etwa gleich oft vor, hier also jeweils um die 100. Die 5 kommt viel zu oft, die 6 viel zu selten. Bei 600 Würfen ist das kein Zufall mehr: Der Würfel ist gezinkt.'},
+{t:'E',cat:'Zufall',sec:60,title:'Die Skala',
+ q:'Ordnet von <b>unmöglich</b> bis <b>sicher</b>. Sagt die Buchstaben in der richtigen Reihenfolge. <ul style="list-style:none;padding:0"><li>A · Der Würfel zeigt eine 7.</li><li>B · Die Münze zeigt Zahl.</li><li>C · Nach einem Donnerstag kommt ein Freitag.</li><li>D · Der Würfel zeigt eine 6.</li><li>E · Eine Reißzwecke landet auf der Seite.</li></ul>',
+ mat:()=>`<div>${die(6)}</div><div>${coin}</div><div>${tack}</div>`,
+ a:'A – D – B – E – C',ex:'A ist unmöglich, C ist sicher. Die 6 kommt beim Würfeln nur etwa jedes sechste Mal, die Münze zeigt etwa jedes zweite Mal Zahl. Die Reißzwecke landet laut Klassenkurve in etwa 6 von 10 Fällen auf der Seite, also noch öfter.'},
+{t:'G',cat:'Überraschung',sec:90,title:'Das Geburtstagsrätsel',
+ q:'In einer Klasse sind 25 Kinder. Wie wahrscheinlich ist es, dass mindestens zwei am selben Tag Geburtstag haben? <ol type="A"><li>unter 10 %</li><li>etwa 25 %</li><li>etwa 50 %</li><li>über 50 %</li></ol>',
+ mat:()=>`<div>${cake}</div>`,
+ a:'D · etwa 57 %',ex:'Das ist das „Geburtstagsparadoxon“. Es gibt bei 25 Kindern 300 mögliche Paare, und jedes Paar könnte am selben Tag Geburtstag haben. Probiert es in eurer Klasse aus!'}
+];
+
+// ---------- Anzeige ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const has=(r,T)=>r&&r.includes(T);
+const keys=T=>st.res.filter(r=>has(r,T)).length;
+function slots(T){const w=[...WORD[T]];return w.map((ch,p)=>{const i=POS.indexOf(p);return has(st.res[i],T)?`<span class="f">${ch}</span>`:'<span></span>'}).join('')}
+function vaultSvg(n,open){let s=`<svg viewBox="0 0 200 200" aria-hidden="true"><rect x="6" y="6" width="188" height="188" rx="22" fill="#0a252c"/><circle cx="100" cy="100" r="78" fill="#165361" stroke="#2b7c8c" stroke-width="5"/>`;
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5;s+=`<circle cx="${100+64*Math.cos(a)}" cy="${100+64*Math.sin(a)}" r="6" fill="${i<n?'#4fd49a':'#ff6b4a'}"/>`}
+  s+=`<g transform="rotate(${open?120:n*36} 100 100)"><circle cx="100" cy="100" r="36" fill="#f2c650" stroke="#c9962e" stroke-width="4"/>${[0,1,2,3,4,5].map(i=>`<rect x="96" y="66" width="8" height="14" rx="3" fill="#9a6d14" transform="rotate(${i*60} 100 100)"/>`).join('')}</g></svg>`;return s}
+function board(){
+  $('board').innerHTML=['A','B'].map((T,k)=>`${k?`<div class="mid">${vaultSvg(st.res.filter(Boolean).length,false)}<small>${st.i<0?'Start':st.i>9?'Finale':'Runde '+(st.i+1)+' von 10'}</small></div>`:''}<div class="team ${T}" style="--c:var(--${T})"><input id="name${T}" aria-label="Name Team ${k+1}" value="${esc(st.names[T])}"><div class="keys"><b>${keys(T)}</b> Schlüssel · Tresor-Code</div><div class="slots">${slots(T)}</div></div>`).join('');
+}
+function nav(){
+  const dot=r=>!r?'':r==='-'?'<i style="background:#5a6b6f"></i>':[...r].map(T=>`<i style="background:var(--${T})"></i>`).join('');
+  $('nav').innerHTML=`<button type="button" data-go="-1" class="${st.i<0?'on':''}">Start</button>`+R.map((r,i)=>`<button type="button" data-go="${i}" class="${st.i===i?'on':''}" aria-label="Runde ${i+1}">${i+1}${dot(st.res[i])}</button>`).join('')+`<button type="button" data-go="10" class="${st.i===10?'on':''}">Finale</button>`;
+}
+function qrImg(url){try{const q=qrcode(0,'M');q.addData(url);q.make();return q.createImgTag(6,8,'QR-Code zur Handyseite dieser Runde')}catch(e){return `<p>Der QR-Code konnte nicht geladen werden. Link: ${url}</p>`}}
+function main(){
+  const m=$('main');
+  if(st.i<0){m.innerHTML=`<section class="intro"><h2>Zufalls-Duell: Wer knackt zuerst den Tresor?</h2><p style="max-width:75ch;margin:0">Professorin Fortuna hat beide Teams im Zufallslabor eingeschlossen. Jedes Team hat einen eigenen Tresor mit einem Code aus 10 Buchstaben. Jede gewonnene Runde deckt einen Buchstaben auf. Im Finale versucht jedes Team, das ganze Codewort zu erraten. Wer es zuerst schafft, ist frei.</p><ul><li><b>Einzelkampf:</b> Jedes Team schickt eine Person nach vorn. Wer zuerst richtig antwortet, holt den Schlüssel.</li><li><b>Gruppenkampf:</b> Alle scannen den QR-Code am Board, wählen auf dem Handy ihr Team und tippen ihre Antwort ein. Wenn die Zeit um ist, halten alle ihr Handy hoch: Es zeigt die Antwort groß in der Teamfarbe.</li><li>Jede Runde zeigt zuerst nur, ob ein Einzel- oder Gruppenkampf kommt. Die Aufgabe erscheint erst nach dem Aufdecken.</li><li>Zwischendurch gibt es Knobel-, Schätz- und Überraschungsfragen.</li><li>Bei einem Gleichstand bekommen beide Teams den Schlüssel.</li></ul><div class="row" style="margin-top:18px;max-width:320px"><button type="button" class="pri" data-go="0" style="background:var(--bg);color:#fff;border-color:var(--bg)">Runde 1 starten</button></div></section>`;return}
+  if(st.i>9){m.innerHTML=`<section class="intro"><h2>Finale: Knackt euren Tresor!</h2><p style="margin:0;max-width:75ch">Jedes Team berät sich und sagt sein Codewort laut. Die Lehrkraft tippt es ein. Beide Wörter haben mit Zufall und Glück zu tun. Wer zuerst richtig liegt, entkommt.</p></section><div class="fin">${['A','B'].map(T=>{const f=st.fin[T];return `<section class="vault" style="--c:var(--${T})"><h2>${esc(st.names[T])}</h2>${vaultSvg(keys(T),!!f)}<div class="slots">${slots(T)}</div>${f?`<div class="esc">${f===1?'Als Erste entkommen!':'Auch entkommen!'}</div><p>${WORD[T]}</p>`:`<form data-fin="${T}"><input id="g${T}" autocomplete="off" aria-label="Codewort ${esc(st.names[T])}" placeholder="Codewort" value="${esc(st.g[T])}"><button type="submit">Tresor öffnen</button></form><div class="msg" id="m${T}">${st.wrong[T]?st.wrong[T]+' Fehlversuch'+(st.wrong[T]>1?'e':''):''}</div>`}</section>`}).join('')}</div>`;return}
+  const r=R[st.i],i=st.i,G=r.t==='G',showQ=!G||st.showQ.includes(i),sol=st.sol.includes(i),res=st.res[i];
+  if(!st.rev.includes(i)){m.innerHTML=`<section class="reveal ${r.t}"><p>Runde ${i+1} von 10</p><h2>${G?'Gruppenkampf':'Einzelkampf'}</h2><p>${G?'Alle sind gefragt: Handys bereit!':'Jedes Team schickt eine Person nach vorn.'}</p><button type="button" id="rev">Aufgabe aufdecken</button></section>`;return}
+  m.innerHTML=`<div class="stage"><section class="q"><div class="badges"><span class="${r.t}">${G?'Gruppenkampf':'Einzelkampf'}</span><span>${r.cat}</span><span>Runde ${i+1}</span></div><h2>${r.title}</h2><p class="rule">${r.cat==='Schätzfrage'?'Jedes Team schickt eine Person nach vorn. Beide schreiben ihre Schätzung auf. Wer näher dran ist, holt den Schlüssel.':RULE[r.t]}</p>
+  ${showQ?`<div class="ask">${r.q}</div>`:`<div class="hide">Die Frage steht auf der Handyseite hinter dem QR-Code. Ohne Handys: <button type="button" id="showQ" style="min-height:44px;border-radius:22px;border:2px solid var(--ink);background:transparent;padding:0 16px;margin-left:6px">Frage hier zeigen</button></div>`}
+  <div class="mat">${r.mat()}</div>
+  ${sol?`<div class="sol"><b>${r.a}</b>${r.ex}</div>`:''}</section>
+  <aside class="side">${G?`<div class="box"><h3>Scannen, Team wählen, antworten</h3><div class="qr">${qrImg(LINK+'#runde-'+(i+1))}</div><p class="note">Wenn die Zeit um ist: Handys hoch!</p></div>`:''}
+  <div class="box"><h3>Zeit</h3><div class="time" id="tm"></div><div class="tbar"><div id="tb"></div></div><div class="row"><button type="button" id="tgo" class="pri"></button><button type="button" id="trs">Zurücksetzen</button></div></div>
+  <div class="box"><h3>Auswertung</h3><div class="row"><button type="button" id="sol" ${sol?'disabled':''}>${sol?'Lösung wird gezeigt':'Lösung zeigen'}</button></div><p class="note">Wer holt den Schlüssel?</p><div class="row aw">${[['A',st.names.A],['B',st.names.B],['AB','Beide'],['-','Keiner']].map(([v,t])=>`<button type="button" data-aw="${v}" class="${res===v?'on':''}" style="${v.length===1&&v!=='-'?`--c:var(--${v})`:''}">${esc(t)}</button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button type="button" data-go="${i+1}" class="pri">${i<9?'Nächste Runde':'Zum Finale'}</button></div></div></aside></div>`;
+  tick();
+}
+function render(){board();nav();main()}
+function save(){window.claude?.hot?.snapshot?.(()=>ph?{ph}:st);try{localStorage.setItem(ph?'zufallsduell-handy':'zufallsduell-board',JSON.stringify(ph?{ph}:st))}catch(e){}}
+function stored(){try{return JSON.parse(localStorage.getItem(phoneRound()>=0?'zufallsduell-handy':'zufallsduell-board'))||{}}catch(e){return {}}}
+
+// ---------- Handyseite (Gruppenkampf) ----------
+let ph=null;
+function phoneRound(){const m=/^#runde-(\d+)$/.exec(location.hash);const i=m?+m[1]-1:-1;return R[i]&&R[i].t==='G'?i:-1}
+function phone(){
+  document.body.className='phone';
+  const i=ph.i,r=R[i],P=PARTS[i],el=$('phone'),bad=`<div class="badges"><span class="G">Gruppenkampf</span><span>Runde ${i+1}</span>${ph.team?`<span style="background:var(--${ph.team})">Team ${DEF[ph.team]}</span>`:''}</div>`;
+  if(!ph.team){el.innerHTML=`<div class="pc">${bad}<h2>${r.title}</h2><p>Zu welchem Team gehörst du?</p><div class="pick">${['A','B'].map(T=>`<button type="button" data-team="${T}" style="--c:var(--${T})">Team ${DEF[T]}</button>`).join('')}</div></div>`;return}
+  if(ph.show){const a=P.map((_,k)=>ph.ans[k]||'–');
+    el.innerHTML=`<div class="up" style="--c:var(--${ph.team})"><p>Team ${DEF[ph.team]} · Runde ${i+1} · ${r.title}</p>${P.length>2?`<b>${a.map(esc).join(' ')}</b>`:P.map(([l],k)=>`<div><small>${k+1}) ${l}</small><b>${esc(a[k])}</b></div>`).join('')}<button type="button" id="pedit">Antwort ändern</button></div>`;return}
+  el.innerHTML=`<div class="pc">${bad}<h2>${r.title}</h2><div class="ask">${r.q}</div><div class="mat">${r.mat()}</div><form id="pf">${P.map(([l,o],k)=>o?`<div class="pq"><span>${k+1}) ${l}</span><span class="opts">${o.map(v=>`<button type="button" data-opt="${k}" data-v="${v}" class="${ph.ans[k]===v?'on':''}">${v}</button>`).join('')}</span></div>`:`<label class="pq">${k+1}) ${l}<input id="pa${k}" autocomplete="off" value="${esc(ph.ans[k]||'')}"></label>`).join('')}<button type="submit" class="go">Fertig: Antwort groß zeigen</button></form><button type="button" class="link" id="pswap">Falsches Team? Team wechseln</button></div>`;
+}
+
+// ---------- Timer ----------
+let T={left:0,total:0,run:false,i:null};
+function resetT(){const s=R[st.i]?.sec||60;T={left:s,total:s,run:false,i:st.i}}
+function tick(){const e=$('tm');if(!e)return;e.textContent=Math.floor(T.left/60)+':'+String(T.left%60).padStart(2,'0');e.className='time'+(T.left<=0?' out':'');$('tb').style.width=(T.left/T.total*100)+'%';$('tb').style.background=T.left<=10?'var(--A)':'var(--ok)';$('tgo').textContent=T.left<=0?'Zeit um!':T.run?'Pause':'Start'}
+setInterval(()=>{if(T.run&&T.left>0){T.left--;if(!T.left)T.run=false;tick()}},1000);
+
+// ---------- Ereignisse ----------
+function go(n){st.i=n;if(n>=0&&n<10)resetT();render();scrollTo({top:0})}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go!=null)go(+b.dataset.go);
+  else if(b.dataset.aw){st.res[st.i]=st.res[st.i]===b.dataset.aw?null:b.dataset.aw;T.run=false;render()}
+  else if(b.dataset.team){ph.team=b.dataset.team;phone()}
+  else if(b.dataset.opt!=null){ph.ans[b.dataset.opt]=b.dataset.v;phone()}
+  else if(b.id==='pedit'){ph.show=false;phone()}
+  else if(b.id==='pswap'){ph.team=null;phone()}
+  else if(b.id==='rev'){st.rev.push(st.i);resetT();main()}
+  else if(b.id==='sol'){st.sol.push(st.i);T.run=false;main()}
+  else if(b.id==='showQ'){st.showQ.push(st.i);main()}
+  else if(b.id==='tgo'){if(T.left>0)T.run=!T.run;tick()}
+  else if(b.id==='trs'){resetT();tick()}
+  else if(b.id==='reset'){if(b.dataset.sure){st=S0();T.run=false;delete b.dataset.sure;b.textContent='Neues Spiel';render()}else{b.dataset.sure=1;b.textContent='Wirklich alles löschen?';setTimeout(()=>{delete b.dataset.sure;b.textContent='Neues Spiel'},4000)}}
+  save();
+});
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(/^pa\d$/.test(id)&&ph){ph.ans[id.slice(2)]=e.target.value;save();return}
+  if(id==='nameA'||id==='nameB'){st.names[id.slice(4)]=e.target.value;nav();if(st.i>=0)main()}
+  else if(id==='gA'||id==='gB')st.g[id.slice(1)]=e.target.value;
+  save();
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.dataset.fin;if(!f)return;e.preventDefault();
+  const norm=s=>s.toUpperCase().replace(/\s/g,'').replace(/UE/g,'Ü');
+  if(norm($('g'+f).value)===norm(WORD[f])){st.fin[f]=Math.max(st.fin.A,st.fin.B)+1;main()}
+  else{st.wrong[f]++;$('m'+f).textContent='Falsch! '+st.wrong[f]+' Fehlversuch'+(st.wrong[f]>1?'e':'')}
+  save();
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='pf')return;e.preventDefault();ph.show=true;phone();save()});
+addEventListener('hashchange',()=>start(stored()));
+function start(d){
+  const pi=phoneRound();
+  if(pi>=0){ph=d&&d.ph&&d.ph.i===pi?d.ph:{i:pi,team:null,ans:{},show:false};phone();save();return}
+  ph=null;document.body.className='';
+  st=d&&d.names?d:S0();st.rev=st.rev||[];if(st.i>=0&&st.i<10)resetT();render();save()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??stored());
+}
+</script>
+</body>
+</html>
